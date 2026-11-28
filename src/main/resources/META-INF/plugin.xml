@@ -1,0 +1,32 @@
+<idea-plugin require-restart="true">
+    <id>dev.geoguard</id>
+    <name>Geo Guard</name>
+    <vendor>Local</vendor>
+
+    <description><![CDATA[
+        Перехватывает исходящие HTTP-запросы других плагинов к выбранным доменам.
+        Перед каждым таким запросом проверяет текущий внешний IP хоста и его страну:
+        если страна в списке блокируемых (по умолчанию RU) — запрос блокируется и это пишется в лог IDE,
+        иначе запрос пропускается. Страна для каждого IP кэшируется.
+        Настройки: Settings → Tools → Geo Guard.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends optional="true" config-file="geo-guard-terminal.xml">org.jetbrains.plugins.terminal</depends>
+
+    <applicationListeners>
+        <listener class="dev.geoguard.GeoGuardAppListener"
+                  topic="com.intellij.ide.AppLifecycleListener"/>
+    </applicationListeners>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="dev.geoguard.GeoGuardProjectActivity"/>
+        <applicationConfigurable parentId="tools"
+                                 instance="dev.geoguard.GeoGuardConfigurable"
+                                 id="dev.geoguard.settings"
+                                 displayName="Geo Guard"/>
+        <notificationGroup id="Geo Guard" displayType="BALLOON"/>
+        <toolWindow id="Geo Guard" anchor="bottom"
+                    factoryClass="dev.geoguard.GeoGuardToolWindowFactory"/>
+    </extensions>
+</idea-plugin>
